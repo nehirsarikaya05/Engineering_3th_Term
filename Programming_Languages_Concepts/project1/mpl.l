@@ -4,55 +4,53 @@
 
 %option noyywrap yylineno
 
-SAYI      [0-9]
-HARF      [a-zA-Z]
-ONALTILIK [0-9a-fA-F]
-
 %%
 
 [ \t\r\n]+            ;
 "#".*                 ;
 
- /* modul */
+ /* module */
 "modul"              { return MODUL; }
-"basla"              { return BASLA; }
-"bitir"              { return BITIR; }
+"tel"                { return TEL; }
+"yazmac"             { return YAZMAC; }
 
  /* in out */	
 "giris"              { return GIRIS; }
 "cikis"              { return CIKIS; }
+
+ /* loops */
 "hep"                { return HEP; }
 
- /* kosullar */
+ /* conditions */
 "eger"               { return EGER; }
 "yoksa"              { return YOKSA; }
 
- /* kapılar */
+ /* gates */
 "veya"               { return VEYA; }
 "ve"                 { return VE; }
 "degil"              { return DEGIL; }
-"ya_ya"              { return YAYA; }
+"ya_ya"              { return XOR; }
 
- /* tipler */
+ /* clock edges */
+"yukselen"           { return YUKSELEN; }
+"alcalan"            { return ALCALAN; }
+ 
+ /* types */
 "bit"                 { return BIT; }
 "tam"                 { return TAM; }
 "ondalik"             { return ONDA; }
 "harf"                { return HARF; }
 
-
-"while"               { return WHILE; }
-"do"                  { return DO; }
-"endwhile"            { return ENDWHILE; }
-
- /* Sabitler */
+ /* consts */
 [0-9]+\.[0-9]+        { return FLOAT_CONST; }
 [0-9]+                { return INT_CONST; }
 '[^'\n]'              { return CHAR_CONST; }
+0[xX][0-9a-fA-F]+     { return ONALTILIK; }
 
- /* Identifier */
+ /* identifiers */
 [a-zA-Z][a-zA-Z0-9_]* { return IDENTIFIER; }
 
- /* Operatörler (çok karakterliler tek karakterlilerle çakışsa da en uzun eşleşme kazanır) */
+ /* operators */
 ":="                  { return ASSIGN; }
 "=="                  { return EQ; }
 "!="                  { return NE; }
@@ -71,9 +69,13 @@ ONALTILIK [0-9a-fA-F]
 ":"                   { return COLON; }
 "("                   { return LPAREN; }
 ")"                   { return RPAREN; }
+"{"                   { return LCURL; }
+"}"                   { return RCURL; }
+"["                   { return LSQUARE; }
+"]"                   { return RSQUARE; }
 
  /* invalid character */
-.                     { printf("Lexical error at line %d: unexpected '%s'\n", yylineno, yytext);
-                        return INVALID; }
+.   { fprintf(stderr, "Lexical error at line %d: unexpected '%s'\n", yylineno, yytext);
+      return INVALID; }
 
 %%
