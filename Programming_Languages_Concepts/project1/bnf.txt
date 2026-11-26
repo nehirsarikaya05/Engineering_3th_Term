@@ -1,0 +1,25 @@
+<program> ::= <module_decl>
+<module_decl> ::= "modul" <identifier> "(" <port_list> ")" "{" <statement_list> "}"
+<port_list>   ::= <port> | <port> "," <port_list>
+<port>  ::= <direction> <type> <identifier> <width>
+          | <direction> <type> <identifier>
+          | <direction> <identifier> <width>
+          | <direction> <identifier>
+<type>        ::= "tel" | "yazmac"
+<direction>   ::= "giris" | "cikis"
+<width> ::= "[" <number> ":" <number> "]"
+<statement_list> ::= <statement> ";" | <statement> ";" <statement_list>
+<always> ::= "hep" "(" "*" ")" "{" <statement_list> "}" | "hep" "(" <edge> <identifier> ")" "{" <statement_list> "}" 
+<edge> ::= "yukselen" | "alcalan"
+<statement> ::= 
+<number> ::= INT_CONST | ONALTILIK
+<identifier> ::= IDENTIFIER 
+<identifier_list> ::= <identifier> | <identifier> "," <identifier_list>
+<var_decl> ::= "tam" <identifier_list> ":=" <number>
+                | "ondalik" <identifier_list> ":=" FLOAT_CONST 
+                | "harf" <identifier_list> ":=" CHAR_CONST 
+                | "bit" <identifier> <width> ":=" <number> 
+                | <type> "tam" <identifier_list> ":=" <number> 
+                | <type> "bit" <identifier> <width> ":=" <number>
+<if_else> ::= "eger" "(" <condition>  ")" "{" <statement_list> "}"  
+            | "eger" "(" <condition>  ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
