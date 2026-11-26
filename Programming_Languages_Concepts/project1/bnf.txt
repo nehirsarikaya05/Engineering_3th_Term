@@ -1,25 +1,34 @@
-<program> ::= <module_decl>
+<program> ::= <module_decl> ";" | <module_decl> ";" <program>
 <module_decl> ::= "modul" <identifier> "(" <port_list> ")" "{" <statement_list> "}"
+
 <port_list>   ::= <port> | <port> "," <port_list>
-<port>  ::= <direction> <type> <identifier> <width>
-          | <direction> <type> <identifier>
-          | <direction> <identifier> <width>
-          | <direction> <identifier>
-<type>        ::= "tel" | "yazmac"
-<direction>   ::= "giris" | "cikis"
-<width> ::= "[" <number> ":" <number> "]"
-<statement_list> ::= <statement> ";" | <statement> ";" <statement_list>
-<always> ::= "hep" "(" "*" ")" "{" <statement_list> "}" | "hep" "(" <edge> <identifier> ")" "{" <statement_list> "}" 
+<port>  ::= <direction> <var_type> <identifier> 
+	    |  <direction> <storage> "bit" <identifier> <width>  
+          
+<storage> ::= ε | "tel" | "yazmac"
+<direction> ::= "giris" | "cikis"
 <edge> ::= "yukselen" | "alcalan"
-<statement> ::= 
+
+<data_type> ::= "bit" | "ondalik" | "harf" | "tam" | "bit" <width>
+<var_type>  ::= <storage> <data_type>
+<var_decl> ::= <storage> "bit" <identifier_list> ":=" BIN_CONST 
+	     | <storage> "tam" <identifier_list> ":=" <number>
+	     | <storage> "ondalik" <identifier_list> ":=" FLOAT_CONST
+	     | <storage> "harf" <identifier_list> ":=" CHAR_CONST
+	     | <storage> "bit" <identifier> <width> ":=" BIN_CONST   
+	     | <storage> "bit" <width> <identifier> ":=" BIN_CONST
+					                        
 <number> ::= INT_CONST | ONALTILIK
+<width> ::= "[" INT_CONST ":" INT_CONST "]"
+
 <identifier> ::= IDENTIFIER 
 <identifier_list> ::= <identifier> | <identifier> "," <identifier_list>
-<var_decl> ::= "tam" <identifier_list> ":=" <number>
-                | "ondalik" <identifier_list> ":=" FLOAT_CONST 
-                | "harf" <identifier_list> ":=" CHAR_CONST 
-                | "bit" <identifier> <width> ":=" <number> 
-                | <type> "tam" <identifier_list> ":=" <number> 
-                | <type> "bit" <identifier> <width> ":=" <number>
+
+<always> ::= "hep" "(" "*" ")" "{" <statement_list> "}" | "hep" "(" <edge> <identifier> ")" "{" <statement_list> "}" 
+
+<statement_list> ::= <statement> | <statement> <statement_list>
+<statement> ::=  
+              
 <if_else> ::= "eger" "(" <condition>  ")" "{" <statement_list> "}"  
             | "eger" "(" <condition>  ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
+

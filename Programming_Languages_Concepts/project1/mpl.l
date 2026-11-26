@@ -20,6 +20,7 @@
 
  /* loops */
 "hep"                { return HEP; }
+"tekrar"             { return TEKRAR; }
 
  /* conditions */
 "eger"               { return EGER; }
@@ -46,6 +47,7 @@
 [0-9]+                { return INT_CONST; }
 '[^'\n]'              { return CHAR_CONST; }
 0[xX][0-9a-fA-F]+     { return ONALTILIK; }
+0[bB][01]+            { return BIN_CONST; }
 
  /* identifiers */
 [a-zA-Z][a-zA-Z0-9_]* { return IDENTIFIER; }
