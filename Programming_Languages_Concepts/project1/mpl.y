@@ -88,3 +88,24 @@ int main(void) {
     if (yyparse() == 0 && error_count == 0) printf("OK\n");
     return error_count ? 1 : 0;
 }
+statement   : var_decl | if_else | loop | always | assign ;
+
+if_else     : EGER LPAREN condition RPAREN LCURL statement_list RCURL
+            | EGER LPAREN condition RPAREN LCURL statement_list RCURL
+              YOKSA LCURL statement_list RCURL ;
+
+condition   : expr ;
+loop        : TEKRAR LPAREN condition RPAREN LCURL statement_list RCURL ;
+
+%%
+
+void yyerror(const char *s) {
+    fprintf(stderr, "Syntax error at line %d: %s\n", yylineno, s);
+    error_count++;
+}
+
+int main(void) {
+    if (yyparse() == 0 && error_count == 0) printf("OK\n");
+    return error_count ? 1 : 0;
+}
+#include "lex.yy.c"
