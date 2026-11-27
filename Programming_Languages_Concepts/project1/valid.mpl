@@ -11,5 +11,6 @@ modul sayac(giris bit clk, giris bit rst, cikis yazmac tam deger) {
   }
   tekrar (a < 10) {
     a := a + 1 * (b - 2);
+    b := x ve y;
   }
 }
