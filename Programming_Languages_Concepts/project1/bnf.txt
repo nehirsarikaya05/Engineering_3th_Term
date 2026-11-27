@@ -35,7 +35,7 @@
 <assign> ::= <identifier> ":=" <expr>
 
 <statement_list> ::= <statement> | <statement> <statement_list>
-<statement> ::= <var_decl> | <if_else> | <loop> | <always> | <assign>
+<statement> ::= <var_decl> ";" | <if_else> | <loop> | <always> | <assign> ";"
 
 <if_else> ::= "eger" "(" <condition> ")" "{" <statement_list> "}"
             | "eger" "(" <condition> ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
