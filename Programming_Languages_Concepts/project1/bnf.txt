@@ -1,34 +1,45 @@
-<program> ::= <module_decl> ";" | <module_decl> ";" <program>
+<program> ::= <module_decl> | <module_decl> <program>
 <module_decl> ::= "modul" <identifier> "(" <port_list> ")" "{" <statement_list> "}"
 
 <port_list>   ::= <port> | <port> "," <port_list>
-<port>  ::= <direction> <var_type> <identifier> 
-	    |  <direction> <storage> "bit" <identifier> <width>  
-          
+<port> ::= <direction> <storage> "bit" <identifier>
+         | <direction> <storage> "bit" <identifier> <width>
+         | <direction> <storage> "tam" <identifier>
+         | <direction> <storage> "ondalik" <identifier>
+         | <direction> <storage> "harf" <identifier>
+
 <storage> ::= ε | "tel" | "yazmac"
 <direction> ::= "giris" | "cikis"
 <edge> ::= "yukselen" | "alcalan"
 
-<data_type> ::= "bit" | "ondalik" | "harf" | "tam" | "bit" <width>
-<var_type>  ::= <storage> <data_type>
-<var_decl> ::= <storage> "bit" <identifier_list> ":=" BIN_CONST 
+<var_decl> ::= <storage> "bit" <identifier_list> ":=" BIN_CONST
 	     | <storage> "tam" <identifier_list> ":=" <number>
 	     | <storage> "ondalik" <identifier_list> ":=" FLOAT_CONST
 	     | <storage> "harf" <identifier_list> ":=" CHAR_CONST
-	     | <storage> "bit" <identifier> <width> ":=" BIN_CONST   
-	     | <storage> "bit" <width> <identifier> ":=" BIN_CONST
-					                        
+	     | <storage> "bit" <identifier> <width> ":=" BIN_CONST
+
 <number> ::= INT_CONST | ONALTILIK
 <width> ::= "[" INT_CONST ":" INT_CONST "]"
 
-<identifier> ::= IDENTIFIER 
+<identifier> ::= IDENTIFIER
 <identifier_list> ::= <identifier> | <identifier> "," <identifier_list>
 
-<always> ::= "hep" "(" "*" ")" "{" <statement_list> "}" | "hep" "(" <edge> <identifier> ")" "{" <statement_list> "}" 
+<always> ::= "hep" "(" "*" ")" "{" <statement_list> "}" | "hep" "(" <edge> <identifier> ")" "{" <statement_list> "}"
+
+<expr> ::= <expr> ("+"|"-"|"*"|"/") <expr>
+         | <expr> ("=="|"!="|"<"|">"|"<="|">=") <expr>
+         | <expr> ("ve"|"veya"|"ya_ya") <expr>
+         | "degil" <expr> | "-" <expr> | "(" <expr> ")"
+         | <number> | FLOAT_CONST | <identifier> | BIN_CONST | CHAR_CONST
+
+<assign> ::= <identifier> ":=" <expr>
 
 <statement_list> ::= <statement> | <statement> <statement_list>
-<statement> ::=  
-              
-<if_else> ::= "eger" "(" <condition>  ")" "{" <statement_list> "}"  
-            | "eger" "(" <condition>  ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
+<statement> ::= <var_decl> | <if_else> | <loop> | <always> | <assign>
 
+<if_else> ::= "eger" "(" <condition> ")" "{" <statement_list> "}"
+            | "eger" "(" <condition> ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
+
+<condition> ::= <expr>
+
+<loop> ::= "tekrar" "(" <condition> ")" "{" <statement_list> "}"
