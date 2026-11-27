@@ -68,7 +68,7 @@ expr        : expr PLUS expr | expr MINUS expr | expr MUL expr | expr DIV expr
 assign      : identifier ASSIGN expr ;
 
 statement_list : statement | statement statement_list ;
-statement   : var_decl | if_else | loop | always | assign ;
+statement   : var_decl SEMI | assign SEMI | if_else | loop | always ;
 
 if_else     : EGER LPAREN condition RPAREN LCURL statement_list RCURL
             | EGER LPAREN condition RPAREN LCURL statement_list RCURL
