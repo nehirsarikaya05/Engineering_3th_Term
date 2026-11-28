@@ -45,7 +45,12 @@ var_decl    : storage BIT  identifier_list ASSIGN BIN_CONST
             | storage TAM  identifier_list ASSIGN number
             | storage ONDA identifier_list ASSIGN FLOAT_CONST
             | storage HARF identifier_list ASSIGN CHAR_CONST
-            | storage BIT  identifier width ASSIGN BIN_CONST ;
+            | storage BIT  identifier width ASSIGN BIN_CONST
+            | storage BIT  identifier_list
+            | storage TAM  identifier_list
+            | storage ONDA identifier_list
+            | storage HARF identifier_list
+            | storage BIT  identifier width ;
 
 number      : INT_CONST | ONALTILIK ;
 width       : LSQUARE INT_CONST COLON INT_CONST RSQUARE ;
@@ -63,11 +68,15 @@ expr        : expr PLUS expr | expr MINUS expr | expr MUL expr | expr DIV expr
             | DEGIL expr
             | MINUS expr %prec UMINUS      
             | LPAREN expr RPAREN
-            | number | FLOAT_CONST | identifier | BIN_CONST | CHAR_CONST ;
+            | number | FLOAT_CONST | lvalue | BIN_CONST | CHAR_CONST ;
 
-assign      : identifier ASSIGN expr ;
+lvalue      : identifier
+            | identifier LSQUARE expr RSQUARE
+            | identifier width ;
 
-statement_list : statement | statement statement_list ;
+assign      : lvalue ASSIGN expr ;
+
+statement_list : /* bos */ | statement statement_list ;
 statement   : var_decl SEMI | assign SEMI | if_else | loop | always ;
 
 if_else     : EGER LPAREN condition RPAREN LCURL statement_list RCURL

@@ -17,6 +17,11 @@
 	     | <storage> "ondalik" <identifier_list> ":=" FLOAT_CONST
 	     | <storage> "harf" <identifier_list> ":=" CHAR_CONST
 	     | <storage> "bit" <identifier> <width> ":=" BIN_CONST
+	     | <storage> "bit" <identifier_list> 
+	     | <storage> "tam" <identifier_list> 
+	     | <storage> "ondalik" <identifier_list> 
+	     | <storage> "harf" <identifier_list> 
+	     | <storage> "bit" <identifier> <width> 
 
 <number> ::= INT_CONST | ONALTILIK
 <width> ::= "[" INT_CONST ":" INT_CONST "]"
@@ -30,12 +35,16 @@
          | <expr> ("=="|"!="|"<"|">"|"<="|">=") <expr>
          | <expr> ("ve"|"veya"|"ya_ya") <expr>
          | "degil" <expr> | "-" <expr> | "(" <expr> ")"
-         | <number> | FLOAT_CONST | <identifier> | BIN_CONST | CHAR_CONST
+         | <number> | FLOAT_CONST | <lvalue> | BIN_CONST | CHAR_CONST
 
-<assign> ::= <identifier> ":=" <expr>
+<lvalue> ::= <identifier>
+           | <identifier> "[" <expr> "]"
+           | <identifier> <width>
 
-<statement_list> ::= <statement> | <statement> <statement_list>
-<statement> ::= <var_decl> ";" | <if_else> | <loop> | <always> | <assign> ";"
+<assign> ::= <lvalue> ":=" <expr>
+
+<statement_list> ::= ε | <statement> <statement_list>
+<statement> ::= <var_decl> ";" | <if_else> | <loop> | <always> | <assign> ";" 
 
 <if_else> ::= "eger" "(" <condition> ")" "{" <statement_list> "}"
             | "eger" "(" <condition> ")" "{" <statement_list> "}" "yoksa" "{" <statement_list> "}"
