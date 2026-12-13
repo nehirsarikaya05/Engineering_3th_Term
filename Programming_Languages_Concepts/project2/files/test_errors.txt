@@ -1,0 +1,19 @@
+this line is before any section
+[RULES]
+OK_RULE | > gpa 2.0
+BAD_AND_NUMBER | AND 5 ( > gpa 1 )
+BAD_ADD_BOOL | > ( + TRUE 5 ) 3
+BAD_NOT_NUM | NOT gpa
+BAD_ROOT | + gpa 1
+BAD_SYNTAX | AND ( > gpa
+BAD_TOKEN | > gpa @@
+NO_BAR_LINE
+DIV_ZERO | > ( / gpa zero ) 1
+NEEDS_UNDEFINED | > missing_var 1
+
+[RECORDS]
+GOOD-1 | gpa=3.5, zero=0
+BAD-1 | gpa=abc
+BAD-2 | gpa 3.0
+NOBAR_RECORD
+GOOD-2 | gpa=1.5, zero=2

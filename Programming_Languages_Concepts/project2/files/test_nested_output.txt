@@ -1,0 +1,35 @@
+=== OBJECT-ORIENTED RULE EVALUATION ENGINE ===
+Loaded 5 Rules:
+ - SC_AND : ((x > 0) AND ((10 / x) > 1))
+ - SC_OR : ((x < 100) OR ((1 / zero_var) > 0))
+ - NESTED : (NOT (((x == 5) OR (x == 7)) AND (y != 2)))
+ - ARITH : (((2 * (x + 3)) - (y / 2)) == 15.0)
+ - LITERALS : (TRUE AND (NOT FALSE))
+--- EVALUATING RECORDS ---
+[RECORD R1]
+ SC_AND -> FALSE
+ SC_OR -> TRUE
+ NESTED -> TRUE
+ ARITH -> FALSE (Computed: 5.00)
+ LITERALS -> TRUE
+[RECORD R2]
+ SC_AND -> TRUE
+ SC_OR -> TRUE
+ NESTED -> TRUE
+ ARITH -> TRUE (Computed: 15.00)
+ LITERALS -> TRUE
+[RECORD R3]
+ SC_AND -> TRUE
+ SC_OR -> TRUE
+ NESTED -> FALSE
+ ARITH -> FALSE (Computed: 18.00)
+ LITERALS -> TRUE
+[RECORD R4]
+ SC_AND -> FALSE
+ SC_OR -> ERROR: Undefined variable 'zero_var'
+ NESTED -> TRUE
+ ARITH -> FALSE (Computed: 405.50)
+ LITERALS -> TRUE
+=== SUMMARY ===
+Records Evaluated : 4
+Total Rule Checks : 20 (Passed: 13, Failed: 6, Errors: 1)

@@ -1,0 +1,29 @@
+=== OBJECT-ORIENTED RULE EVALUATION ENGINE ===
+--- LOAD WARNINGS ---
+ [WARN] Line 1: skipped - Line outside any section ([RULES]/[RECORDS])
+ [WARN] Line 4: skipped - Type mismatch: operator 'AND' expects boolean operands but got number in (5 AND (gpa > 1))
+ [WARN] Line 5: skipped - Type mismatch: operator '+' expects number operands but got boolean in (TRUE + 5)
+ [WARN] Line 6: skipped - Type mismatch: operator 'NOT' expects boolean operand but got number in (NOT gpa)
+ [WARN] Line 7: skipped - Rule expression must be boolean but is number
+ [WARN] Line 8: skipped - Unexpected end of expression
+ [WARN] Line 9: skipped - Unexpected token '@@'
+ [WARN] Line 10: skipped - Malformed rule line (expected NAME | EXPRESSION [| ACTION])
+ [WARN] Line 16: skipped - Non-numeric value 'abc' for 'gpa'
+ [WARN] Line 17: skipped - Bad pair 'gpa 3.0' (missing '=')
+ [WARN] Line 18: skipped - Malformed record line (expected ID | key=value, ...)
+Loaded 3 Rules:
+ - OK_RULE : (gpa > 2.0)
+ - DIV_ZERO : ((gpa / zero) > 1)
+ - NEEDS_UNDEFINED : (missing_var > 1)
+--- EVALUATING RECORDS ---
+[RECORD GOOD-1]
+ OK_RULE -> TRUE
+ DIV_ZERO -> ERROR: Division by zero in expression ((gpa / zero) > 1)
+ NEEDS_UNDEFINED -> ERROR: Undefined variable 'missing_var'
+[RECORD GOOD-2]
+ OK_RULE -> FALSE
+ DIV_ZERO -> FALSE (Computed: 0.75)
+ NEEDS_UNDEFINED -> ERROR: Undefined variable 'missing_var'
+=== SUMMARY ===
+Records Evaluated : 2
+Total Rule Checks : 6 (Passed: 1, Failed: 2, Errors: 3)
