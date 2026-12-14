@@ -8,108 +8,167 @@
 #include "Context.h"
 #include "Value.h"
 
-// 3.5 -> "3.5", 70 -> "70.0"
-inline std::string format_number(double v) {
-    std::ostringstream os;
-    os << std::setprecision(15) << v;
-    std::string s = os.str();
-    if (s.find_first_of(".eEn") == std::string::npos) s += ".0";
-    return s;
-}
-
-// ===================== Abstract base (Composite'in "Component"i) =====================
 class Expr {
 public:
-    virtual ~Expr() = default;
+    virtual ~Expr() = default; // alt sınıflar bellekten düzgün silinsin diye zorunlu sanal yıkıcı
 
-    virtual Value evaluate(const Context& ctx) const = 0;   // recursive hesaplama
-    virtual std::string to_string() const = 0;              // infix gosterim
-    virtual void validate() const = 0;                      // yapi + statik tip kontrolu (hata -> throw)
-
-    // Statik tip: validate() bunu kullanarak yanlis tip kullanimini evaluate'den ONCE yakalar.
-    virtual Value::Type result_type() const = 0;
-
-    // Rule'un "Computed: x" yazdirabilmesi icin polimorfik kancalar (tip kontrolu / dynamic_cast yok).
+    virtual Value evaluate(const Context& ctx) const = 0;   //// dynamic dispatch
+    virtual std::string to_string() const = 0;              //// static binding gibi çalışmaz    
+    virtual void validate() const = 0;                      //// pointer mantığında ata fonksiyon yerine
+    virtual Value::Type result_type() const = 0;            //// alt çocuğu çalıştırır
     virtual bool is_arithmetic() const { return false; }
     virtual const Expr* computed_part() const { return nullptr; }
 };
-using ExprPtr = std::unique_ptr<Expr>;
 
-// ============================== 1) Leaf ifadeler ==============================
-class NumberLiteral : public Expr {
-    double v_;
-    bool as_int_;      // kaynakta "60" gibi tam sayi olarak yazildiysa "60", "70.0" ise "70.0" yazdir
-public:
-    explicit NumberLiteral(double v, bool as_int = false) : v_(v), as_int_(as_int) {}
-    Value evaluate(const Context&) const override { return Value::number(v_); }
-    std::string to_string() const override {
-        std::string s = format_number(v_);
-        if (as_int_ && s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
-        return s;
-    }
-    void validate() const override {}
-    Value::Type result_type() const override { return Value::NUMBER; }
-};
+using ExprPtr = std::unique_ptr<Expr>; // C'deki typedef Expr* ExprPtr; yapısının aynısıymış
 
 class BoolLiteral : public Expr {
-    bool v_;
+private:
+    bool v_; // struct'ın içindeki asıl veri
+
 public:
+    // C'deki init_bool(self, v) fonksiyonunun C++ karşılığı 
     explicit BoolLiteral(bool v) : v_(v) {}
-    Value evaluate(const Context&) const override { return Value::boolean(v_); }
-    std::string to_string() const override { return v_ ? "TRUE" : "FALSE"; }
+
+    Value evaluate(const Context&) const override {
+        return Value::boolean(v_);
+    }
+
+    std::string to_string() const override {
+        return v_ ? "TRUE" : "FALSE";
+    }
+
     void validate() const override {}
-    Value::Type result_type() const override { return Value::BOOL; }
+
+    Value::Type result_type() const override {
+        return Value::BOOL;
+    }
+};
+
+/* struct BoolLiteral{   /// burada miras yazmadım ama expten miras aldı
+    /// bura private
+    init_bool(struct BoolLiteral *self, bool v){
+        //// struct node *ptr gibi bi şey aldık...
+        v = bool v_;
+    }
+    //// bura public
+    void evaluate(const Context&){}
+    bool to_string(){
+        return v_ ? "TRUE" : "FALSE";
+    }
+    void validate(){}
+    ////
+    //// UYDURMA OOP C ////
+}; */ 
+
+class NumberLiteral : public Expr {
+    private:
+        double v_;
+        bool as_int_;
+
+    public:
+        explicit NumberLiteral(double v, bool as_int = false) : v_(v), as_int_(as_int) {}
+        //// explicit NumberLiteral(bool a) : as_int_(a) {}  iki constructor yazılmazmış
+        //// ikinci garbage döndürür
+         
+        Value evaluate(const Context&) const override {
+            return Value::number(v_);
+        }
+
+        std::string to_string() const override {
+            std::ostringstream os;   
+            os << std::setprecision(15) << v_;  //// sprintf(buf, "%.15g", v); gibi düşün C 
+            std::string s = os.str();
+            //// özet FLOAT değeri aldı aynı sprintf'in char array'e string yazması gibi yazdı
+            //// en son s değerini nihai "3.5" haline getirdik
+            if (!as_int_ && s.find('.') == std::string::npos) {
+                s += ".0"; // 70.0 gibi yazıldıysa noktayı koru 
+            }
+            return s;
+        }
+
+        void validate() const override {}
+
+        Value::Type result_type() const override {
+            return Value::NUMBER;
+        }
+
 };
 
 class VariableExpr : public Expr {
-    std::string name_;
-public:
-    explicit VariableExpr(std::string n) : name_(std::move(n)) {}
-    Value evaluate(const Context& ctx) const override { return Value::number(ctx.get(name_)); }
-    std::string to_string() const override { return name_; }
-    void validate() const override {
-        if (name_.empty()) throw std::runtime_error("Malformed expression: empty variable name");
-    }
-    Value::Type result_type() const override { return Value::NUMBER; }   // Context sayi tutar
+    private: 
+        std::string name_;
+    
+    public:
+        explicit VariableExpr(std::string n) : name_(std::move(n)) {}
+        Value evaluate(const Context& ctx) const override {
+           return Value::number(ctx.get(name_));
+        }        
+
+        std::string to_string() const override {
+            return name_;
+        }
+        
+        void validate() const override {
+            if (name_.empty()){
+                throw std::runtime_error("Malformed expression: empty variable name");
+            }
+        } 
+
+        Value::Type result_type() const override{
+            return Value::NUMBER;
+        }
 };
 
-// ============================ Ortak ikili (binary) taban ============================
+/////////// BURADAN İTİBAREN GENERATED CODE ////////
+/////////// KENDIN İNCELE KONUYU ANLA DUZENLE ///////////////
+////////// SIMDILIK DURUYOR HALLEDINCE TESLIM ET ///////
+
 class BinaryExpr : public Expr {
 protected:
-    ExprPtr left_, right_;
-    std::string symbol_;
+    ExprPtr left_, right_;   // mirasçılar erişebilecek, dış fonksiyonlar erişemez
+    std::string symbol_;    ///// sol = sağ mantığının değişkenleri
 
+    // miras alan çocuk sınıflar çağırabilsin diye protected
     BinaryExpr(ExprPtr l, ExprPtr r, std::string sym)
         : left_(std::move(l)), right_(std::move(r)), symbol_(std::move(sym)) {}
-
-    virtual Value::Type operand_type() const = 0;   // cocuklardan beklenen tip
+    ///// move olayı pass by value pass by reference farkı
+    //// çocuk sınıf "benim operandlarım NUMBER mı BOOL mu olmalı?" sorusunu yanıtlar
+    virtual Value::Type operand_type() const = 0;
 
 public:
+    // lefti aldım ve to string metoduyla aldım aritmetik ifadeyi koydum sonraki
+    /// değeri yine string koydum,  move(l) sayesinde -> kullanabiliyorum
     std::string to_string() const override {
         return "(" + left_->to_string() + " " + symbol_ + " " + right_->to_string() + ")";
     }
 
+    // Tüm ikili işlemlerin ortak yapı ve statik tip kontrolü
     void validate() const override {
-        if (!left_ || !right_)
+        if (!left_ || !right_) {
             throw std::runtime_error("Malformed expression: missing operand for '" + symbol_ + "'");
+        }
+        
+        // alt ağaçlar doğru mu...
         left_->validate();
         right_->validate();
-        for (const Expr* c : {left_.get(), right_.get()}) {
-            if (c->result_type() != operand_type())
-                throw std::runtime_error(
-                    std::string("Type mismatch: operator '") + symbol_ + "' expects " +
-                    Value::type_name(operand_type()) + " operands but got " +
-                    Value::type_name(c->result_type()) + " in " + to_string());
+
+        if (left_->result_type() != operand_type() || right_->result_type() != operand_type()) {
+            throw std::runtime_error(
+                "Type mismatch: operator '" + symbol_ + "' expects " +
+                Value::type_name(operand_type()) + " operands in " + to_string()
+            );
         }
     }
 };
 
-// ============================ 2) Aritmetik (Template Method) ============================
+
 class ArithmeticExpr : public BinaryExpr {
 protected:
-    using BinaryExpr::BinaryExpr;
+    using BinaryExpr::BinaryExpr; // binaryExpr'nin constructor'ını doğrudan miras al
     virtual double apply(double l, double r) const = 0;
     Value::Type operand_type() const override { return Value::NUMBER; }
+
 public:
     Value evaluate(const Context& ctx) const override {
         double l = left_->evaluate(ctx).as_number();
@@ -117,7 +176,7 @@ public:
         return Value::number(apply(l, r));
     }
     Value::Type result_type() const override { return Value::NUMBER; }
-    bool is_arithmetic() const override { return true; }
+    bool is_arithmetic() const override { return true; } // Rule'un "Computed: x" yazdırması için
 };
 
 class AddExpr : public ArithmeticExpr {
@@ -126,32 +185,36 @@ public:
 protected:
     double apply(double l, double r) const override { return l + r; }
 };
+
 class SubExpr : public ArithmeticExpr {
 public:
     SubExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "-") {}
 protected:
     double apply(double l, double r) const override { return l - r; }
 };
+
 class MulExpr : public ArithmeticExpr {
 public:
     MulExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "*") {}
 protected:
     double apply(double l, double r) const override { return l * r; }
 };
+
 class DivExpr : public ArithmeticExpr {
 public:
     DivExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "/") {}
 protected:
     double apply(double l, double r) const override {
-        if (r == 0.0) throw DivisionByZeroError();     // sifira bolme korumasi
+        if (r == 0.0) throw DivisionByZeroError(); // Sıfıra bölme koruması
         return l / r;
     }
 };
 
-// ============================ 3) Karsilastirma & Mantiksal ============================
+
 class CompareExpr : public BinaryExpr {
 public:
     enum Op { EQ, NE, LT, LE, GT, GE };
+
 private:
     Op op_;
     static const char* sym(Op o) {
@@ -160,8 +223,10 @@ private:
             case LE: return "<="; case GT: return ">";  default: return ">=";
         }
     }
+
 protected:
     Value::Type operand_type() const override { return Value::NUMBER; }
+
 public:
     CompareExpr(Op op, ExprPtr l, ExprPtr r)
         : BinaryExpr(std::move(l), std::move(r), sym(op)), op_(op) {}
@@ -171,7 +236,7 @@ public:
         double r = right_->evaluate(ctx).as_number();
         bool res = false;
         switch (op_) {
-            case EQ: res = std::fabs(l - r) < 1e-9; break;
+            case EQ: res = std::fabs(l - r) < 1e-9; break; // double eşitlik toleransı
             case NE: res = std::fabs(l - r) >= 1e-9; break;
             case LT: res = l <  r; break;
             case LE: res = l <= r; break;
@@ -180,8 +245,10 @@ public:
         }
         return Value::boolean(res);
     }
+
     Value::Type result_type() const override { return Value::BOOL; }
-    // Sol taraf aritmetikse Rule "Computed: ..." gosterebilir.
+
+    // sol taraf aritmetik işlemse (örneğin BONUS_PASS), Rule ara sonucu yazdırabilir:
     const Expr* computed_part() const override {
         return (left_ && left_->is_arithmetic()) ? left_.get() : nullptr;
     }
@@ -190,41 +257,58 @@ public:
 class AndExpr : public BinaryExpr {
 protected:
     Value::Type operand_type() const override { return Value::BOOL; }
+
 public:
     AndExpr(ExprPtr l, ExprPtr r) : BinaryExpr(std::move(l), std::move(r), "AND") {}
+
     Value evaluate(const Context& ctx) const override {
-        if (!left_->evaluate(ctx).as_bool()) return Value::boolean(false);   // SHORT-CIRCUIT
+        if (!left_->evaluate(ctx).as_bool()) return Value::boolean(false); // SHORT-CIRCUIT
         return Value::boolean(right_->evaluate(ctx).as_bool());
     }
+
     Value::Type result_type() const override { return Value::BOOL; }
 };
 
 class OrExpr : public BinaryExpr {
 protected:
     Value::Type operand_type() const override { return Value::BOOL; }
+
 public:
     OrExpr(ExprPtr l, ExprPtr r) : BinaryExpr(std::move(l), std::move(r), "OR") {}
+
     Value evaluate(const Context& ctx) const override {
-        if (left_->evaluate(ctx).as_bool()) return Value::boolean(true);     // SHORT-CIRCUIT
+        if (left_->evaluate(ctx).as_bool()) return Value::boolean(true); // SHORT-CIRCUIT
         return Value::boolean(right_->evaluate(ctx).as_bool());
     }
+
     Value::Type result_type() const override { return Value::BOOL; }
 };
 
 class NotExpr : public Expr {
+private:
     ExprPtr child_;
+
 public:
     explicit NotExpr(ExprPtr c) : child_(std::move(c)) {}
+
     Value evaluate(const Context& ctx) const override {
         return Value::boolean(!child_->evaluate(ctx).as_bool());
     }
-    std::string to_string() const override { return "(NOT " + child_->to_string() + ")"; }
+
+    std::string to_string() const override {
+        return "(NOT " + child_->to_string() + ")";
+    }
+
     void validate() const override {
         if (!child_) throw std::runtime_error("Malformed expression: missing operand for 'NOT'");
         child_->validate();
-        if (child_->result_type() != Value::BOOL)
-            throw std::runtime_error(std::string("Type mismatch: operator 'NOT' expects boolean operand but got ") +
-                                     Value::type_name(child_->result_type()) + " in " + to_string());
+        if (child_->result_type() != Value::BOOL) {
+            throw std::runtime_error(
+                std::string("Type mismatch: operator 'NOT' expects boolean operand but got ") +
+                Value::type_name(child_->result_type()) + " in " + to_string()
+            );
+        }
     }
+
     Value::Type result_type() const override { return Value::BOOL; }
 };
