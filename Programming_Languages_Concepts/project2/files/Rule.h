@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "Expr.h"
+#include <stdexcept>
 
 struct RuleResult {
     enum Status { RULE_TRUE, RULE_FALSE, RULE_ERROR };
