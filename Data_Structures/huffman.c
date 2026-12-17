@@ -1,5 +1,6 @@
 ////  HUFFMAN TREE ALGORITHM (çok sarmadı ya)  ////
 ////  FINAL Sprints for Data Structure Lesson  ////
+////       Samsung S8+ tan merhabalar           /////
 ////         Handcoded by chipmaker 𖢥          ////
 #include <stdio.h>
 #include <stdlib.h>
