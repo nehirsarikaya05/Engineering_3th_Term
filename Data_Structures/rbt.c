@@ -1,270 +1,238 @@
+////  Bu kitabı şeytan mı yazdı? RED BLACK TREE  ////
+////  FINAL Sprints for Data Structure Lesson   ////
+////   Handcoded by chipmaker 𖢥 (ne yazık ki)   ////
+
 #include <stdio.h>
 #include <stdlib.h>
-/// RED or BLACK  (1)
-/// ROOT is BLACK (2)
-/// LEAF is BLACK (3)
-/// RED'S CHILDS ARE BLACK (4)
-/// BLACK COUNT IS SAME FOR PATHS (5)
-/// BALANCED 
 
-enum Colour {RED, BLACK};
-
-struct node{
+enum Color { RED, BLACK };
+struct node {
   int data;
-  struct node *parent;
   struct node *left;
   struct node *right;
-  enum Colour colour;
+  struct node *parent;
+  enum Color colour;
 };
-////////  HELPERS //////
-struct node *grand_mama(struct node *n);
-struct node *aunt(struct node *n);
-struct node *sister(struct node *n);
-
-struct node *insert(struct node *root, int val);
-void display(struct node **root, int depth);
-void case1(struct node *n);
-void case2(struct node *n);
-void case3(struct node *n);
-void case4(struct node *n);
-void case5(struct node *n);
-
-int main (void){
+////// FUNCTIONS //////
+struct node *createNode(int val);
+void printVisual(struct node *root, int level);
+struct node *insertElement(struct node *tree, int val); 
+struct node *searchElement(struct node *tree, int val);
+struct node *findSmallestElement(struct node *tree);
+struct node *findLargestElement(struct node *tree);
+struct node *deleteElement(struct node *tree, int val);
+//////HELPERS//////////
+struct node *grandparent(struct node *n);
+struct node *uncle(struct node *n);
+struct node *sibling(struct node *n);
+///// ROTATORS /////////
+struct node *rotateLeft(struct node *x);
+struct node *rotateRight(struct node *x);
+////// FIXUP //////////////
+struct node *insertFixup(struct node *tree, struct node *n);
+int main(void){
   struct node *main = NULL;
-  main = insert(main, 10);
-  main = insert(main, 3);
-  main = insert(main, 17);
-  main = insert(main, 8);
-  main = insert(main, 14);
-  main = insert(main, 19);
-  main = insert(main, 2);
-  main = insert(main, 16);
-  display(&main, 0);
+  main = insertElement(main, 9);   ///            9
+  main = insertElement(main, 17);  ///     6            17
+  main = insertElement(main, 18);  ///   n   8       14   18
+  main = insertElement(main, 14);  ///  n n 7 n    11  n n  n 
+  main = insertElement(main, 11);  ///
+  main = insertElement(main, 6);   ///
+  main = insertElement(main, 8);   /// 
+  main = insertElement(main, 7);   ///
+  printVisual(main, 0);
+  ////////////////////////
+  struct node *find = searchElement(main, 14);
+  printf("%d\n", find -> data);
+  printf("%d\n", findSmallestElement(main)->data);
+  printf("%d\n", findLargestElement(main)->data);
 }
 
-struct node *insert(struct node *root, int val){
+struct node *createNode(int val){
   struct node *new = malloc(sizeof(struct node));
   new -> data = val;
   new -> left = NULL;
   new -> right = NULL;
   new -> parent = NULL;
   new -> colour = RED;
-  if (root == NULL){
-    root = new;
-    case1(new); // renk tayini
-    return root;
+  return new;
+}
+
+void printVisual(struct node *root, int level){
+  if (root == NULL) return;
+  if (root -> right != NULL){               
+    printVisual(root -> right, level + 1);  
+  }                                         
+  for (int i = 0; i < level; i++){
+    printf("   ");
   }
-  else{
-    struct node *current = root;
-    struct node *back = current;
-    while (current != NULL){
+  if (!(root -> colour)) printf("🔴");
+  else if (root -> colour) printf("⚫");
+  printf("%d\n", root -> data);
+  if (root -> left != NULL){
+    printVisual(root -> left, level + 1);
+  }
+}
+
+struct node *insertElement(struct node *tree, int val){
+  if (tree == NULL){
+    struct node *new = createNode(val);
+    new = insertFixup(new, new);
+    return new;
+  }
+  struct node *current = tree;
+  struct node *back = tree;
+  while (current != NULL){
+    if (val >= current -> data){
       back = current;
-      if (val >= current -> data){
-        current = current -> right;
-      }
-      else{
-        current = current -> left;
-      }
+      current = current -> right;
     }
-    if (current == NULL && val >= back -> data){
-      back -> right = new;
-      new -> parent = back;
-      case1(new);
-      return root;
-    }
-    else if (current == NULL && val < back -> data){
-      back -> left = new;
-      new -> parent = back;
-      case1(new);
-      return root;
+    else if (val < current -> data){
+      back = current;
+      current = current -> left;
     }
   }
+  current = createNode(val);
+  current -> parent = back;
+  if (val >= back -> data) back -> right = current; 
+  else if (val < back -> data) back -> left = current; 
+  return insertFixup(tree, current);
 }
 
-void display(struct node **root, int depth){
-  if (*root == NULL){
-    return;
+struct node *searchElement(struct node *tree, int val){
+  if (tree == NULL){
+    printf("There is no %d.\n", val);
+    return tree;
   }
-  else{
-    display(&((*root) -> right), depth + 1);
-    for (int i = 0; i < depth * 3; i++){
-      printf(" ");
-    }
-    if ((*root) -> colour == 0){
-      printf("🟥");
-    }
-    else{
-      printf("⬛");
-    }
-    printf("%d\n\n", (*root)->data);
-    display(&((*root) -> left), depth + 1);
+  if (val == tree -> data){
+    printf("There is %d.\n", val);
+    return tree;
   }
+  if (val > tree -> data){
+    return searchElement(tree -> right, val);    //// burda tree -> right
+  }                                              //// niye patates oldu araştır
+  else{                                  
+    return searchElement(tree -> left, val);     ///         
+  }       
 }
 
-void case1(struct node *n){
-  if (n -> parent == NULL){
-    n -> colour = BLACK;
+struct node *findSmallestElement(struct node *tree){
+  if (tree == NULL) return tree;
+  if (tree -> left == NULL){
+   return tree;
   }
-  else{
-    case2(n);
-  }
+  return findSmallestElement(tree -> left);
 }
 
-void case2(struct node *n){
-  /// insert edilmiştir, root değildir ve kırmızıdır
-  /// ELİMDE KIRMIZI ÇOCUK VAR VE ATASI SİYAH OLMAK ZORUNDA
-  if (n -> parent -> colour == BLACK){
-    return;
+struct node *findLargestElement(struct node *tree){
+  if (tree == NULL) return tree;
+  if (tree -> right == NULL){
+   return tree;
   }
-  else{
-    case3(n);
-  }
+  return findLargestElement(tree -> right);
 }
 
-void case3(struct node *n){
-  /// ben insert edildim ben root değilim
-  /// ben kırmızıyım
-  /// benim annem kırmızı
-  /// bakalım teyzem ne renk
-  /// o da kırmızıysa kesin anneannem siyahtır
-  /// ama sorun var ben siyah olmalıyım annem kırmızıyken 
-  /// ben kırmızı olamam ... geçmiş olsun
-  /// black height bozuldu, sen kırmızı annen kırmızı 
-  /// teyzen kırmızıysa ancak onları siyah, neneni kırmızı
-  /// yaparsan black height korunur....
-  struct node *a = aunt(n);
-  struct node *g = grand_mama(n);
-  if (a != NULL && a -> colour == RED){
-    a -> colour = BLACK;
-    n -> parent -> colour = BLACK;
-    g -> colour = RED;
-    /// ya g nin parentı kırmızıysa...
-    /// g'yi en başa yollaman lazım
-    case1(g);
-  }
-  else{
-    /// teyzem kırmızı değil
-    /// case4'e pasladık
-    case4(n);
-  }
-}
-
-void case4(struct node *n){
-  /// ben kırmızıyım annem kırmızı
-  /// teyzem siyah ya da null
-  /// zikzak nedir ... ???? rotasyon nedir ???
-  /// ben diyelim annemin sağındayım annemden büyüğüm
-  /// ancak annem anneannemin solunda yani ondan küçük
-  /// nenem(siyah) zinciri gezdik çünkü
- /// nenem (siyah) 19 > ben (kırmızı) 17 > annem (kırmızı) 12
- /// yani zikzak bu işte 19 un solu 12 sağı 17
- /// önce düzleştiriyoruz... sorgulama düzleştir
- /// çünkü black heighti bozmadan rotasyonu CASE5'e paslicaz
- /// ama case4 bunu yapar işte burayı kavra
- //// ANAN SEN NENEN ZIKZAKSINIZ DUZLEŞTIR
- /// düzlediğin gibi leaf durumundaki elemanı 
- //// yani anneni CASE5'e götürüver
-  struct node *g = grand_mama(n);
-  struct node *mama = n -> parent;
-  if (g -> left == mama && mama -> right == n){
-    /// benim sol çocukları annem devralıyor
-    mama -> right = n -> left;
-    if (n -> left != NULL){
-      n -> left -> parent = mama;
-    }
-    n -> left = mama;
-    g -> left = n;
-    n -> parent = g;
-    mama -> parent = n;
-    case5(mama);
-  }
-  else if(g -> right == mama && mama -> left == n){
-  ///// çizcez mecbur kafa salça oldu
-  //////           ⬛  NENEM 28
-  //////              🟥 ANNEM 32
-  /////          🟥 BEN 30 ⬜ fucking others41
-  /////    ⬜ fo29 ⬜ fo31
-  /////    yeni durumda NOLCAK ????????
-  /////
-  /////    ⬛   NENEM 28
-  /////       🟥 BEN 30 
-  /////  ⬜ fo29 🟥 ANNEM 32
-  /////      ⬜ fo31 ⬜ fo41
-  //// ÖZET benim solum hala benim solum
-  //// annemin sağı hala annemin sağı
-  //// ama benim sağım artık annemin solu
-  //// çünkü benim sağım artık annem... 
-    mama -> left = n -> right;
-    if (n -> right != NULL){
-    /// napalım çocukları öksüz mü bırakalım....
-      n -> right -> parent = mama; ///fo31 taşındı
-    }
-    n -> parent = g;
-    n -> right = mama;
-    g -> right = n;
-    mama -> parent = n;
-    case5(mama);
-  }
-  else {
-  /// zaten düzmüş mk
-    case5(n);
-  }
-}
-
-void case5(struct node *n){
-  //// buraya geldiysek dümdüzüz haa
-  struct node *g = grand_mama(n);
-  struct node *mama = n -> parent;
-  if (g -> right == mama && mama -> right == n){
-  ////    ⬛   NENEM 28
-  /////       🟥 NEW MAMA 30 
-  /////  ⬜ fo29 🟥 NEW BEN 32
-  /////      ⬜ fo31 ⬜ fo41
-  ///// NOLACAK LANNNN
-  ////       ⬛ NEW MAMA (old me) 30 
-  /////   🟥NENEM28 🟥 NEW BEN 32 (old mama)
-  ////      ⬜fo29⬜ fo31 ⬜ fo41
-    g->right = mama->left;
-    if (mama -> left != NULL){
-      mama -> left -> parent = g;
-    }
-    mama -> parent = g -> parent; /// ataları unutma
-    if (g -> parent == NULL){
-      
-    }
-  }
-
-}
-
-struct node *grand_mama(struct node *n){
-  if (n != NULL && n->parent != NULL){
-    return n->parent->parent;
+struct node *grandparent(struct node *n){
+  if (n != NULL && n -> parent != NULL){ 
+    return n -> parent -> parent;
   }
   return NULL;
 }
 
-struct node *aunt(struct node *n){
-  struct node *g = grand_mama(n);
-  if (g == NULL){
-    return NULL;
+struct node *uncle(struct node *n){
+  if (grandparent(n) != NULL){
+    struct node *g = grandparent(n);
+    if (g -> left == n -> parent) return g -> right;
+    if (g -> right == n -> parent) return g -> left;
   }
-  else{
-    if (n->parent == g -> left){
-      return g->right;
-    }
-    else if( n->parent == g -> right){
-      return g -> left;
-    }
-  }
+  return NULL;
 }
 
-struct node *sister(struct node *n){
-  if (n != NULL && n->parent != NULL){
-    if (n -> parent -> right == n){
-      return n -> parent -> left;
-    }
-    else if (n -> parent -> left == n){
-      return n -> parent -> right;
-    }
+struct node *sibling(struct node *n){
+  if (n != NULL && n -> parent != NULL){
+    if (n == n -> parent -> left) return n -> parent -> right;
+    if (n == n -> parent -> right) return n -> parent -> left;
   }
+  return NULL;
 }
+
+struct node *rotateLeft(struct node *x){   
+  if (x == NULL){
+    return x;
+  }
+  if (x -> right == NULL){
+    return x;
+  }
+  struct node *r = x -> right;
+  r -> parent = x -> parent;
+  if (r -> parent != NULL){
+    if (r -> parent -> left == x) r -> parent -> left = r;
+    else if (r -> parent -> right == x) r -> parent -> right = r;
+  }
+  x -> right = r -> left;
+  if (x -> right != NULL) x -> right -> parent = x;
+  r -> left = x;
+  x -> parent = r;
+  return r;
+}
+
+struct node *rotateRight(struct node *x){
+  if (x == NULL || x -> left == NULL) return x;
+  struct node *l = x -> left;
+  l -> parent = x -> parent;
+  if (l -> parent != NULL){
+    if (l -> parent -> right == x) l -> parent -> right = l;
+    else if (l -> parent -> left == x) l -> parent -> left = l;
+  }
+  x -> left = l -> right;
+  if (x -> left != NULL) x -> left -> parent = x;
+  l -> right = x;
+  x -> parent = l;
+  return l;
+} 
+
+struct node *insertFixup(struct node *tree, struct node *n){
+  if (n -> parent == NULL){   ///// BEN KOK MUYUM?
+    n -> colour = BLACK;
+    return n;
+  }
+  if (n -> parent -> colour == BLACK){  ///// BEN KOK DEGILIM KIRMIZIYIM
+    return tree;         ////// BABA SIYAH SORUN YOK CASE BITTI
+  }
+  /////// buraya kadar geldiysem kok değilim 
+  /////// ben kırmızıyım ve babam kırmızı
+  struct node *u = uncle(n); 
+  if (u != NULL && u->colour == RED){
+    ///// DEDEM SIYAH DEDEMIN IKI OĞLU KIRMIZI VE BEN ONUN KIRMIZI TORUNUYUM
+    //// HOP daldan dala tek siyah olmalı siyah countı değiştirmeyelim
+    n -> parent -> colour = BLACK;
+    u -> colour = BLACK;
+    struct node *g = grandparent(n);
+    g -> colour = RED;
+    ///// sırayı bozmuş olmayalım kadir şekerci olayı gibi olmasın
+    return insertFixup(tree, g);
+  }
+  //////ZIGZAGLAR //////
+  struct node *g = grandparent(n);
+  if (n == n -> parent -> right && g -> left == n -> parent){
+    n = rotateLeft(n->parent);
+    n = n -> left;
+  }
+  if (n == n->parent->left && g -> right == n -> parent){
+    n = rotateRight(n->parent);
+    n = n -> right;
+  }
+  /////// YUZDE YUZ DUZ CIZGI /////////
+  struct node *cs5 = NULL;
+  g -> colour = RED;
+  n -> parent -> colour = BLACK;
+  if (n == n->parent->left && n->parent == g->left){
+    cs5 = rotateRight(g);
+  }
+  else{
+    cs5 = rotateLeft(g);
+  }
+  if (g == tree) tree = cs5;
+  return tree;
+}
+////   Handcoded by chipmaker 𖢥 ////
