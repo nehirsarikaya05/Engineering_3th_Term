@@ -1,0 +1,44 @@
+COM2067 - FINAL KONU LISTESI
+==================================================
+[ ] = Kodu cikmaz / sadece sema-kavram-algoritma
+[*] = Koduyla ilgili not alinan / sinavda cikar denen
+
+CHAPTER 9: TREES
+--------------------------------------------------
+[ ] Introduction & Basic Terminology
+    - Root, sub-tree, leaf, path, ancestor, descendant, level, degree, in-degree, out-degree
+[ ] Types of Trees
+    - General trees & Forests
+    - Binary trees (terminology, similar/copies, depth, height, complete & extended)
+    - Representation of Binary Trees (linked & sequential/array)
+    - Expression trees
+    - Tournament trees (selection/winner trees)
+[ ] Creating a Binary Tree from a General Tree
+[*] Traversing a Binary Tree
+    - Pre-order, In-order, Post-order, Level-order
+    - Constructing from traversals
+[ ] Huffman's Tree & Data Coding
+    - Path length, weighted path length, fixed vs variable length coding
+
+CHAPTER 10: EFFICIENT BINARY TREES
+--------------------------------------------------
+[ ] Binary Search Trees (BST)
+    - Search, Insert, Delete (3 case), Height, Total/Internal/External nodes, Delete tree, Smallest/Largest
+[*] AVL Trees  (s.41 RR Rotation: "finalde cikar", "balance factor")
+    - Balance Factor, Searching, Inserting (LL, RR, LR, RL Rotations)
+    - Deleting (R0, R1, R-1 ve simetrik L rotasyonlari)
+[*] Red-Black Trees  (s.52: "Kodu cikar"; s.56, 57, 61, 65: case/kod notlari)
+    - Properties of Red-Black Trees
+    - Operations & Insertion Cases (Case 1-5, grand_parent, uncle, rotate & recolor kodlari)
+
+CHAPTER 11: MULTI-WAY SEARCH TREES
+--------------------------------------------------
+[ ] Introduction to M-way Search Trees (M-1 keys, M subtrees)
+[ ] B Trees  (s.11: "B Tree kod yazma cikmaz"; s.14: silme notlari; s.18: "kendi algoritmasina tabii")
+    - Searching, Inserting (split & median push-up)
+    - Deleting (leaf ve internal node durumlari)
+[ ] B+ Trees  (sadece sema/karsilastirma, cikmiyor) ÇIKMAAAZ
+    - Comparison between B Trees and B+ Trees
+    - Inserting & Deleting
+[ ] 2-3 Trees  (sadece sema ve ornekler)
+    - Searching, Inserting (split), Deleting (swap & merge)
