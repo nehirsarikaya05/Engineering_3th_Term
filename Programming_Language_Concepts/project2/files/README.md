@@ -1,19 +1,17 @@
 # COM2043 Project 2 - OOP Expression & Rule Evaluation System (C++17)
 
 ## Derleme / Calistirma
-    g++ -std=c++17 -Wall -Wextra -o rule_engine main.cpp
-    ./rule_engine input.txt
-    ./rule_engine tests/test_nested.txt
-    ./rule_engine tests/test_errors.txt
+    g++ -std=c++17 -Wall -Wextra -o main main.cpp
+    ./main input.txt
+    ./main test_nested.txt
+    ./main test_errors.txt
 
 ## Dosyalar
 | Dosya | Icerik |
 |---|---|
 | Context.h | Kayit basina degisken baglamlari (set/get/has, tanimsiz degisken -> hata) |
-| Value.h   | NUMBER/BOOL tasiyan tagged value, DivisionByZeroError |
-| Expr.h    | Abstract `Expr` + 14 somut sinif (Composite hiyerarsisi) |
-| Rule.h    | Rule (isim + Expr agaci + aksiyon etiketi), hatalari yakalayan `check()` |
-| Parser.h  | Prefix ifade parseri + [RULES]/[RECORDS] dosya yukleyici (bozuk satirlari atlar) |
+| Expr.h    | `DivisionByZeroError`, `Value` (NUMBER/BOOL), abstract `Expr` + somut alt siniflar (Composite hiyerarsisi) |
+| Parser.h  | `Rule` + `RuleResult`, prefix ifade parseri + [RULES]/[RECORDS] dosya yukleyici (bozuk satirlari atlar) |
 | main.cpp  | Kurallari yukler, tum kayitlar icin tum kurallari degerlendirir, ozet basar |
 
 ## Tasarim ozeti

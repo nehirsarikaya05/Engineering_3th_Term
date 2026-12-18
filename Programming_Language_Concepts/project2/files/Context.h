@@ -23,7 +23,6 @@ class Context {
             }
             return it->second;   //////  eğer varsa vars'ın double'ını döndürecek
         }
-        bool empty() const { return vars_.empty(); }
 };
 
 

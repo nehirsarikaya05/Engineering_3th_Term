@@ -1,18 +1,10 @@
 #include <iostream>
 #include "Parser.h"
 
-static std::string fmt2(double v) {
-    std::ostringstream os;
-    os << std::fixed << std::setprecision(2) << v;
-    return os.str();
-}
-
 int main(int argc, char** argv) {
-    std::string path = argc > 1 ? argv[1] : "input.txt";
-
     LoadResult data;
     try {
-        data = load_file(path);
+        data = load_file(argc > 1 ? argv[1] : "input.txt");
     } catch (const std::exception& e) {
         std::cerr << "Fatal: " << e.what() << "\n";
         return 1;
@@ -32,15 +24,13 @@ int main(int argc, char** argv) {
     for (const Record& rec : data.records) {
         std::cout << "[RECORD " << rec.id << "]\n";
         for (const auto& r : data.rules) {
-            RuleResult res = r->check(rec.ctx);          // dynamic dispatch burada
+            RuleResult res = r->check(rec.ctx); // dynamic dispatch burada
             std::cout << " " << r->name() << " -> ";
-            switch (res.status) {
-                case RuleResult::RULE_TRUE:  ++passed; std::cout << "TRUE";  break;
-                case RuleResult::RULE_FALSE: ++failed; std::cout << "FALSE"; break;
-                case RuleResult::RULE_ERROR: ++errors; std::cout << "ERROR: " << res.error; break;
-            }
+            if (res.status == RuleResult::RULE_TRUE)       { ++passed; std::cout << "TRUE"; }
+            else if (res.status == RuleResult::RULE_FALSE) { ++failed; std::cout << "FALSE"; }
+            else                                           { ++errors; std::cout << "ERROR: " << res.error; }
             if (res.has_computed && res.status != RuleResult::RULE_ERROR)
-                std::cout << " (Computed: " << fmt2(res.computed) << ")";
+                std::cout << " (Computed: " << std::fixed << std::setprecision(2) << res.computed << ")";
             std::cout << "\n";
         }
     }

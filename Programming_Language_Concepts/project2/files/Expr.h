@@ -6,7 +6,49 @@
 #include <string>
 
 #include "Context.h"
-#include "Value.h"
+
+////
+class DivisionByZeroError : public std::runtime_error { /// runtime_error sınıfından miras aldık 
+public:
+    DivisionByZeroError() : std::runtime_error("Division by zero") {}  //// polymorphik kimlik kazandırdık
+};                                                                       
+
+class Value {
+public:
+    enum Type { NUMBER, BOOL };     /// Value ENUM tutacak
+
+private:
+    Type type_;
+    double num_;
+    bool b_;
+    
+    // constructor private, bildiğin def __init__ mantığı
+    Value(Type t, double n, bool b) : type_(t), num_(n), b_(b) {}
+
+public:
+    static Value number(double n) { return Value(NUMBER, n, false); }  /// örnek 2.7 geldi NUMBER tipini verdik rastgele bool verdik 
+    static Value boolean(bool b)  { return Value(BOOL, 0.0, b); }  /// BOOL tipini enumdan, Double'ı boş koyduk ve boolean değeri
+
+    /// olay şu number ve boolean değeri AYNI ANDA tutabilicem. Ve bool için double değere erişmeyi engelledik.. 
+
+    static const char* type_name(Type t) {                //// string basıcı fonksiyon
+        return (t == NUMBER) ? "number" : "boolean";      //// number veya boolean diye str değer döndürür
+    }
+
+    ///// enum'a bakıp type döndürecek (kullanılmayan is_number/is_bool kaldırıldı)
+
+    double as_number() const {
+        if (type_ != NUMBER)
+            throw std::runtime_error("Type mismatch: expected number"); /// TYPE'IM number değilse throw 
+        return num_;
+    }
+
+    bool as_bool() const {
+        if (type_ != BOOL)
+            throw std::runtime_error("Type mismatch: expected boolean");  //// TYPE'ım bool değilse throw
+        return b_;      /// sonuç olarak class'ım metotlar içerisinde NUMBER ve BOOL tutuyor ancak herkes için hem NUMBER hem BOOL değil
+    }                     //// yalnızca BOOL tutabilir ve NUM metotlarına erişimini engelledik.. type check
+};
 
 class Expr {
 public:
@@ -168,7 +210,6 @@ protected:
     using BinaryExpr::BinaryExpr; // binaryExpr'nin constructor'ını doğrudan miras al
     virtual double apply(double l, double r) const = 0;
     Value::Type operand_type() const override { return Value::NUMBER; }
-
 public:
     Value evaluate(const Context& ctx) const override {
         double l = left_->evaluate(ctx).as_number();
@@ -179,27 +220,9 @@ public:
     bool is_arithmetic() const override { return true; } // Rule'un "Computed: x" yazdırması için
 };
 
-class AddExpr : public ArithmeticExpr {
-public:
-    AddExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "+") {}
-protected:
-    double apply(double l, double r) const override { return l + r; }
-};
-
-class SubExpr : public ArithmeticExpr {
-public:
-    SubExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "-") {}
-protected:
-    double apply(double l, double r) const override { return l - r; }
-};
-
-class MulExpr : public ArithmeticExpr {
-public:
-    MulExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "*") {}
-protected:
-    double apply(double l, double r) const override { return l * r; }
-};
-
+class AddExpr : public ArithmeticExpr { public: AddExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "+") {} protected: double apply(double l, double r) const override { return l + r; } };
+class SubExpr : public ArithmeticExpr { public: SubExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "-") {} protected: double apply(double l, double r) const override { return l - r; } };
+class MulExpr : public ArithmeticExpr { public: MulExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "*") {} protected: double apply(double l, double r) const override { return l * r; } };
 class DivExpr : public ArithmeticExpr {
 public:
     DivExpr(ExprPtr l, ExprPtr r) : ArithmeticExpr(std::move(l), std::move(r), "/") {}
@@ -210,105 +233,68 @@ protected:
     }
 };
 
-
 class CompareExpr : public BinaryExpr {
 public:
     enum Op { EQ, NE, LT, LE, GT, GE };
-
 private:
     Op op_;
     static const char* sym(Op o) {
-        switch (o) {
-            case EQ: return "=="; case NE: return "!="; case LT: return "<";
-            case LE: return "<="; case GT: return ">";  default: return ">=";
-        }
+        static const char* s[] = {"==", "!=", "<", "<=", ">", ">="};
+        return s[o];
     }
-
 protected:
     Value::Type operand_type() const override { return Value::NUMBER; }
-
 public:
-    CompareExpr(Op op, ExprPtr l, ExprPtr r)
-        : BinaryExpr(std::move(l), std::move(r), sym(op)), op_(op) {}
-
+    CompareExpr(Op op, ExprPtr l, ExprPtr r) : BinaryExpr(std::move(l), std::move(r), sym(op)), op_(op) {}
     Value evaluate(const Context& ctx) const override {
-        double l = left_->evaluate(ctx).as_number();
-        double r = right_->evaluate(ctx).as_number();
-        bool res = false;
+        double l = left_->evaluate(ctx).as_number(), r = right_->evaluate(ctx).as_number();
         switch (op_) {
-            case EQ: res = std::fabs(l - r) < 1e-9; break; // double eşitlik toleransı
-            case NE: res = std::fabs(l - r) >= 1e-9; break;
-            case LT: res = l <  r; break;
-            case LE: res = l <= r; break;
-            case GT: res = l >  r; break;
-            case GE: res = l >= r; break;
+            case EQ: return Value::boolean(std::fabs(l - r) < 1e-9);
+            case NE: return Value::boolean(std::fabs(l - r) >= 1e-9);
+            case LT: return Value::boolean(l < r);
+            case LE: return Value::boolean(l <= r);
+            case GT: return Value::boolean(l > r);
+            default: return Value::boolean(l >= r);
         }
-        return Value::boolean(res);
     }
-
     Value::Type result_type() const override { return Value::BOOL; }
-
     // sol taraf aritmetik işlemse (örneğin BONUS_PASS), Rule ara sonucu yazdırabilir:
-    const Expr* computed_part() const override {
-        return (left_ && left_->is_arithmetic()) ? left_.get() : nullptr;
-    }
+    const Expr* computed_part() const override { return (left_ && left_->is_arithmetic()) ? left_.get() : nullptr; }
 };
 
 class AndExpr : public BinaryExpr {
 protected:
     Value::Type operand_type() const override { return Value::BOOL; }
-
 public:
     AndExpr(ExprPtr l, ExprPtr r) : BinaryExpr(std::move(l), std::move(r), "AND") {}
-
     Value evaluate(const Context& ctx) const override {
-        if (!left_->evaluate(ctx).as_bool()) return Value::boolean(false); // SHORT-CIRCUIT
-        return Value::boolean(right_->evaluate(ctx).as_bool());
+        return Value::boolean(left_->evaluate(ctx).as_bool() && right_->evaluate(ctx).as_bool()); // SHORT-CIRCUIT
     }
-
     Value::Type result_type() const override { return Value::BOOL; }
 };
 
 class OrExpr : public BinaryExpr {
 protected:
     Value::Type operand_type() const override { return Value::BOOL; }
-
 public:
     OrExpr(ExprPtr l, ExprPtr r) : BinaryExpr(std::move(l), std::move(r), "OR") {}
-
     Value evaluate(const Context& ctx) const override {
-        if (left_->evaluate(ctx).as_bool()) return Value::boolean(true); // SHORT-CIRCUIT
-        return Value::boolean(right_->evaluate(ctx).as_bool());
+        return Value::boolean(left_->evaluate(ctx).as_bool() || right_->evaluate(ctx).as_bool()); // SHORT-CIRCUIT
     }
-
     Value::Type result_type() const override { return Value::BOOL; }
 };
 
 class NotExpr : public Expr {
-private:
     ExprPtr child_;
-
 public:
     explicit NotExpr(ExprPtr c) : child_(std::move(c)) {}
-
-    Value evaluate(const Context& ctx) const override {
-        return Value::boolean(!child_->evaluate(ctx).as_bool());
-    }
-
-    std::string to_string() const override {
-        return "(NOT " + child_->to_string() + ")";
-    }
-
+    Value evaluate(const Context& ctx) const override { return Value::boolean(!child_->evaluate(ctx).as_bool()); }
+    std::string to_string() const override { return "(NOT " + child_->to_string() + ")"; }
     void validate() const override {
         if (!child_) throw std::runtime_error("Malformed expression: missing operand for 'NOT'");
         child_->validate();
-        if (child_->result_type() != Value::BOOL) {
-            throw std::runtime_error(
-                std::string("Type mismatch: operator 'NOT' expects boolean operand but got ") +
-                Value::type_name(child_->result_type()) + " in " + to_string()
-            );
-        }
+        if (child_->result_type() != Value::BOOL)
+            throw std::runtime_error(std::string("Type mismatch: operator 'NOT' expects boolean operand in ") + to_string());
     }
-
     Value::Type result_type() const override { return Value::BOOL; }
 };
