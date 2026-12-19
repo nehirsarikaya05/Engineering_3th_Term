@@ -2,7 +2,8 @@
 #include <map>
 #include <stdexcept>
 #include <string>
-
+/// Context 
+/// 
 class Context {
     private:                                   // dokunulmaz private
         std::map<std::string, double> vars_;   // vars_["ali"] = 7.2; 
@@ -12,8 +13,8 @@ class Context {
             vars_[name] = value;  //// a.set("ali", 7.2); 
         }
 
-        bool has(const std::string& name) const {
-            return vars_.find(name) != vars_.end(); 
+        bool has(const std::string& name) const {     //// 
+            return vars_.find(name) != vars_.end();   ////
         }
         
         double get(const std::string& name) const {   //// find ve endi kıyaslayacak, eğer fonksiyona verilen parametre elimizde yoksa
