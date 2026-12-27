@@ -1,4 +1,8 @@
-/* created by Gemini Helium */
+////               DELETE FOR BST               ////
+////  FINAL Sprints for Data Structure Lesson  ////
+////   Preperation was created by gemini.       /////
+////         Handcoded by chipmaker 𖢥          ////
+////  These section is created by Gemini.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -55,7 +59,7 @@ int main() {
 
     return 0;
 }
-/* end - created by Gemini Helium */
+// End of Gemini code.
 
 /* hand-coded */
 struct node *deleteElement(struct node *root, int val) {
@@ -101,6 +105,5 @@ struct node *deleteElement(struct node *root, int val) {
     return root;
 
  }
-/* end - hand-coded */
-
+////         Handcoded by chipmaker 𖢥          ////
 
